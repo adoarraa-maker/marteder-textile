@@ -115,20 +115,32 @@ const GETZNER_WIFI_STRIPE_LINK =
   STRIPE_PRODUCTS.getznerWifi.paymentLink ||
   'https://buy.stripe.com/4gM5kEc371EQ2NV5IvcAo0w';
 
+function isNetlifyHost() {
+  try {
+    return /\.netlify\.app$/i.test(window.location.hostname);
+  } catch {
+    return false;
+  }
+}
+
 function getStripeCheckoutApiFallbacks() {
   const list = [];
+  const relativeNetlify = '/.netlify/functions/create-checkout-session';
+  const relativeApi = '/api/create-checkout-session';
   const configured = getConfiguredCheckoutApiUrl();
-  if (configured) list.push(configured);
 
-  // Sur GitHub Pages, les chemins Netlify relatifs ne marchent jamais.
-  if (!isGitHubPagesHost()) {
-    list.push('/.netlify/functions/create-checkout-session');
-    list.push('/api/create-checkout-session');
+  // Sur Netlify (prod ou deploy preview), prioriser la function du même site
+  // pour que le catalogue de la branche soit bien celui utilisé.
+  if (isNetlifyHost() || !isGitHubPagesHost()) {
+    list.push(relativeNetlify);
+    list.push(relativeApi);
   }
 
-  // Toujours tenter aussi l’URL relative si l’hôte n’est pas GH Pages
+  // Sur GitHub Pages uniquement : URL absolue Netlify (prod).
+  if (configured) list.push(configured);
+
   if (STRIPE_CHECKOUT_API_URL && !list.includes(STRIPE_CHECKOUT_API_URL)) {
-    list.unshift(STRIPE_CHECKOUT_API_URL);
+    list.push(STRIPE_CHECKOUT_API_URL);
   }
 
   return list.filter((url, index, arr) => url && arr.indexOf(url) === index);
