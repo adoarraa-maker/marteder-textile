@@ -1865,7 +1865,14 @@ function initMecheVariant() {
 
   const scrollThumbIntoView = (index) => {
     const thumb = galleryRow.querySelector(`.meche-thumb[data-gallery-index="${index}"]`);
-    thumb?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    if (!thumb || !galleryRow) return;
+    // Scroll only inside the thumb row — never the page (avoids jumping past the hero on load).
+    const target =
+      thumb.offsetLeft + thumb.offsetWidth / 2 - galleryRow.clientWidth / 2;
+    galleryRow.scrollTo({
+      left: Math.max(0, target),
+      behavior: 'smooth',
+    });
   };
 
   const setMainByIndex = (index, { syncColor = false, direction = 1 } = {}) => {
@@ -2906,8 +2913,63 @@ function initHeroCarousel() {
   if (index < 0) index = 0;
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const intervalMs = 6000;
+  const intervalMs = 10000;
   let timer = null;
+  let bgPaused = false;
+
+  const bgRotators = slides.map((slide) => {
+    const stage = slide.querySelector('[data-hero-bg-rotate]');
+    if (!stage) return null;
+    const frames = Array.from(stage.querySelectorAll('[data-hero-bg-frame]'));
+    if (frames.length < 2) return null;
+    const frameInterval = Math.max(
+      1800,
+      Number(stage.dataset.heroBgInterval) || 2800
+    );
+    let frameIndex = Math.max(0, frames.findIndex((frame) => frame.classList.contains('is-active')));
+    if (frameIndex < 0) frameIndex = 0;
+    let frameTimer = null;
+
+    const showFrame = (nextIndex) => {
+      frameIndex = (nextIndex + frames.length) % frames.length;
+      frames.forEach((frame, i) => {
+        frame.classList.toggle('is-active', i === frameIndex);
+      });
+    };
+
+    const stopFrames = () => {
+      if (frameTimer) {
+        clearInterval(frameTimer);
+        frameTimer = null;
+      }
+    };
+
+    const startFrames = () => {
+      if (reduceMotion || bgPaused || document.hidden) return;
+      if (!slide.classList.contains('is-active')) return;
+      stopFrames();
+      frameTimer = setInterval(() => showFrame(frameIndex + 1), frameInterval);
+    };
+
+    showFrame(frameIndex);
+
+    return { startFrames, stopFrames, showFrame, get frameIndex() { return frameIndex; } };
+  });
+
+  const stopBgRotators = () => {
+    bgRotators.forEach((rotator) => rotator?.stopFrames());
+  };
+
+  const syncBgRotators = () => {
+    bgRotators.forEach((rotator, i) => {
+      if (!rotator) return;
+      if (i === index && !bgPaused && !document.hidden && !reduceMotion) {
+        rotator.startFrames();
+      } else {
+        rotator.stopFrames();
+      }
+    });
+  };
 
   const setSlide = (nextIndex) => {
     index = (nextIndex + slides.length) % slides.length;
@@ -2923,6 +2985,8 @@ function initHeroCarousel() {
       dot.classList.toggle('is-active', active);
       dot.setAttribute('aria-selected', active ? 'true' : 'false');
     });
+
+    syncBgRotators();
   };
 
   const stop = () => {
@@ -2936,6 +3000,18 @@ function initHeroCarousel() {
     if (reduceMotion) return;
     stop();
     timer = setInterval(() => setSlide(index + 1), intervalMs);
+  };
+
+  const pauseAll = () => {
+    bgPaused = true;
+    stop();
+    stopBgRotators();
+  };
+
+  const resumeAll = () => {
+    bgPaused = false;
+    start();
+    syncBgRotators();
   };
 
   prevBtn?.addEventListener('click', () => {
@@ -2957,11 +3033,11 @@ function initHeroCarousel() {
     });
   });
 
-  root.addEventListener('mouseenter', stop);
-  root.addEventListener('mouseleave', start);
-  root.addEventListener('focusin', stop);
+  root.addEventListener('mouseenter', pauseAll);
+  root.addEventListener('mouseleave', resumeAll);
+  root.addEventListener('focusin', pauseAll);
   root.addEventListener('focusout', (event) => {
-    if (!root.contains(event.relatedTarget)) start();
+    if (!root.contains(event.relatedTarget)) resumeAll();
   });
 
   root.addEventListener('keydown', (event) => {
@@ -2978,8 +3054,13 @@ function initHeroCarousel() {
   });
 
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) stop();
-    else start();
+    if (document.hidden) {
+      stop();
+      stopBgRotators();
+    } else {
+      start();
+      syncBgRotators();
+    }
   });
 
   setSlide(index);

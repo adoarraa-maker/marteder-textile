@@ -68,12 +68,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Outfit:wght@300;400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=20260925-avis-form">
+  <link rel="stylesheet" href="css/styles.css?v=20260318-hero-fluide">
   <link
     rel="preload"
     as="image"
-    type="image/png"
-    href="hero-getzner.png"
+    type="image/jpeg"
+    href="images/hero/pagne-rose-floral.jpg"
   >
 </head>
 <body>
@@ -269,15 +269,46 @@
     >
       <div class="hero-track">
         <article class="hero-slide is-active" data-hero-slide="0" aria-hidden="false">
-          <div class="hero-bg" aria-hidden="true">
+          <div class="hero-bg hero-bg--pagnes" data-hero-bg-rotate data-hero-bg-interval="2400" aria-hidden="true">
             <img
-              class="hero-bg-image"
-              src="hero-getzner.png"
+              class="hero-bg-image is-active"
+              src="images/hero/pagne-rose-floral.jpg"
               alt=""
-              width="1000"
-              height="871"
+              width="1400"
+              height="2560"
               fetchpriority="high"
               decoding="async"
+              data-hero-bg-frame
+            >
+            <img
+              class="hero-bg-image"
+              src="images/hero/pagne-argent-geometrique.jpg"
+              alt=""
+              width="1236"
+              height="2560"
+              loading="lazy"
+              decoding="async"
+              data-hero-bg-frame
+            >
+            <img
+              class="hero-bg-image"
+              src="images/hero/pagne-teal-cercles.jpg"
+              alt=""
+              width="1240"
+              height="2560"
+              loading="lazy"
+              decoding="async"
+              data-hero-bg-frame
+            >
+            <img
+              class="hero-bg-image"
+              src="images/hero/pagne-turquoise-damasse.jpg"
+              alt=""
+              width="1284"
+              height="2560"
+              loading="lazy"
+              decoding="async"
+              data-hero-bg-frame
             >
             <div class="hero-overlay"></div>
           </div>
@@ -330,15 +361,31 @@
         </article>
 
         <article class="hero-slide" data-hero-slide="2" aria-hidden="true">
-          <div class="hero-bg hero-bg--okady" aria-hidden="true">
+          <div
+            class="hero-bg hero-bg--okady hero-bg--soins-duo"
+            data-hero-bg-rotate
+            data-hero-bg-interval="2800"
+            aria-hidden="true"
+          >
             <img
-              class="hero-bg-image"
+              class="hero-bg-image is-active"
               src="images/soins/gel-reparateur-boite-face.jpg"
               alt=""
               width="1000"
               height="750"
               loading="lazy"
               decoding="async"
+              data-hero-bg-frame
+            >
+            <img
+              class="hero-bg-image"
+              src="images/soins/creme-bandage-boite-face.jpg"
+              alt=""
+              width="724"
+              height="868"
+              loading="lazy"
+              decoding="async"
+              data-hero-bg-frame
             >
             <div class="hero-overlay"></div>
           </div>
@@ -1974,6 +2021,6 @@
   </button>
 
   <script src="js/stripe-config.js?v=20260318-soins-checkout-local"></script>
-  <script src="js/main.js?v=20260318-soins-checkout-local"></script>
+  <script src="js/main.js?v=20260318-hero-fluide"></script>
 </body>
 </html>
