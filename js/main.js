@@ -14,22 +14,40 @@ function isOutOfStockProduct(productId, productName) {
   return OUT_OF_STOCK_NAMES.some((name) => productName === name || productName.startsWith(name));
 }
 
+const DISCONTINUED_STRIPE_PRODUCTS = new Set(['okady', 'dnutrimec']);
+const DISCONTINUED_NAME_MARKERS = [
+  'OKADY Pearl',
+  'Gel Essence Réparateur au Collagène',
+  'D-nutrimec',
+];
+
+function isDiscontinuedCartItem(item) {
+  if (!item) return false;
+  if (item.stripeProduct && DISCONTINUED_STRIPE_PRODUCTS.has(String(item.stripeProduct))) {
+    return true;
+  }
+  const name = String(item.name || item.displayName || '');
+  return DISCONTINUED_NAME_MARKERS.some((marker) => name.includes(marker));
+}
+
 function purgeOutOfStockFromCart() {
   const before = cart.length;
-  cart = cart.filter((item) => !isOutOfStockProduct(null, item.name));
+  cart = cart.filter(
+    (item) => !isOutOfStockProduct(null, item.name) && !isDiscontinuedCartItem(item)
+  );
   if (cart.length !== before) saveCart();
 }
 
 const products = {
-  9: {
-    name: 'Coffret Soin Visage OKADY Pearl – Rituel Éclat & Anti-Âge (7 pièces)',
-    price: 69,
-    stripeProduct: 'okady',
-  },
-  10: {
-    name: 'Gel Essence Réparateur au Collagène (D-nutrimec · 30 g)',
+  11: {
+    name: 'Gel Réparateur au Collagène Recombinant (30 g)',
     price: 30,
-    stripeProduct: 'dnutrimec',
+    stripeProduct: 'gelReparateur',
+  },
+  12: {
+    name: 'Crème Réparatrice « Bandage Transparent » au Collagène Recombinant (50 g)',
+    price: 30,
+    stripeProduct: 'cremeBandage',
   },
 };
 
@@ -51,13 +69,13 @@ const STRIPE_PRODUCTS = {
     unitPrice: 13.5,
     label: 'Extensions French Curls (24" / 150g)',
   },
-  okady: {
-    unitPrice: 69,
-    label: 'Coffret OKADY Pearl',
-  },
-  dnutrimec: {
+  gelReparateur: {
     unitPrice: 30,
-    label: 'Gel Essence Réparateur au Collagène',
+    label: 'Gel Réparateur au Collagène Recombinant (30 g)',
+  },
+  cremeBandage: {
+    unitPrice: 30,
+    label: 'Crème Réparatrice Bandage Transparent (50 g)',
   },
   bazinBrode: {
     unitPrice: 80,
@@ -800,15 +818,18 @@ function normalizeCartItem(item) {
   if (item.name === frenchCurlProductName || item.price === 13.5) {
     return { ...item, stripeProduct: 'frenchCurls' };
   }
-  if (item.name && String(item.name).includes('OKADY Pearl')) {
-    return { ...item, stripeProduct: 'okady' };
+  if (
+    item.name &&
+    String(item.name).includes('Gel Réparateur au Collagène Recombinant')
+  ) {
+    return { ...item, stripeProduct: 'gelReparateur' };
   }
   if (
     item.name &&
-    (String(item.name).includes('Gel Essence Réparateur au Collagène') ||
-      String(item.name).includes('D-nutrimec'))
+    (String(item.name).includes('Bandage Transparent') ||
+      String(item.name).includes('Crème Réparatrice'))
   ) {
-    return { ...item, stripeProduct: 'dnutrimec' };
+    return { ...item, stripeProduct: 'cremeBandage' };
   }
   return { ...item, stripeProduct: null };
 }
@@ -2724,41 +2745,6 @@ function initGetznerWifiGallery() {
   applyColor(currentKey, 1);
 }
 
-function initDNutrimecGallery() {
-  const mainImage = document.getElementById('dnutrimecMainImage');
-  const mainTrigger = mainImage?.closest('[data-product-zoom]');
-  const thumbs = Array.from(document.querySelectorAll('[data-dnutrimec-thumb]'));
-  const faceZoom = document.querySelector('.product-face-zoom');
-  if (!mainImage || !mainTrigger || thumbs.length === 0) return;
-
-  const resetHoverZoom = bindHoverZoom(mainTrigger, mainImage);
-
-  const showImage = (thumb) => {
-    resetHoverZoom();
-    mainTrigger.dataset.caption = thumb.dataset.caption;
-    mainTrigger.dataset.galleryStartIndex = thumb.dataset.galleryIndex;
-    thumbs.forEach((item) => item.classList.toggle('active', item === thumb));
-    if (faceZoom) {
-      const index = thumb.dataset.galleryIndex;
-      faceZoom.hidden = index !== '0' && index !== '2';
-    }
-    swapGalleryImage(mainImage, thumb.dataset.src, thumb.dataset.alt).catch((err) => {
-      if (err?.message === 'stale') return;
-      thumb.hidden = true;
-    });
-  };
-
-  thumbs.forEach((thumb) => {
-    thumb.addEventListener('click', (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      showImage(thumb);
-    });
-  });
-
-  showImage(thumbs[0]);
-}
-
 function startMutedLoopVideo(video) {
   if (!video) return;
   video.muted = true;
@@ -2769,19 +2755,29 @@ function startMutedLoopVideo(video) {
   video.play()?.catch(() => {});
 }
 
-function initOkadyCoffretMedia() {
-  const mainImage = document.getElementById('okadyCoffretMainImage');
-  const mainTrigger = mainImage?.closest('[data-product-zoom]');
-  const thumbs = Array.from(document.querySelectorAll('[data-okady-coffret-thumb]'));
-  const video = document.querySelector('.okady-coffret-video');
+const SOINS_GALLERY_MAINS = {
+  gelReparateur: 'gelReparateurMainImage',
+  cremeBandage: 'cremeBandageMainImage',
+};
 
-  if (mainImage && mainTrigger && thumbs.length > 0) {
+function initSoinsProductGalleries() {
+  Object.entries(SOINS_GALLERY_MAINS).forEach(([key, mainId]) => {
+    const mainImage = document.getElementById(mainId);
+    const mainTrigger = mainImage?.closest('[data-product-zoom]');
+    const thumbs = Array.from(document.querySelectorAll(`[data-soins-thumb="${key}"]`));
+    if (!mainImage || !mainTrigger || thumbs.length === 0) return;
+
+    const resetHoverZoom = bindHoverZoom(mainTrigger, mainImage);
+
     const showImage = (thumb) => {
-      mainImage.src = thumb.dataset.src;
-      mainImage.alt = thumb.dataset.alt;
+      resetHoverZoom();
       mainTrigger.dataset.caption = thumb.dataset.caption;
-      mainTrigger.dataset.galleryIndex = thumb.dataset.galleryIndex;
+      mainTrigger.dataset.galleryStartIndex = thumb.dataset.galleryIndex;
       thumbs.forEach((item) => item.classList.toggle('active', item === thumb));
+      swapGalleryImage(mainImage, thumb.dataset.src, thumb.dataset.alt).catch((err) => {
+        if (err?.message === 'stale') return;
+        thumb.hidden = true;
+      });
     };
 
     thumbs.forEach((thumb) => {
@@ -2793,45 +2789,7 @@ function initOkadyCoffretMedia() {
     });
 
     showImage(thumbs[0]);
-  }
-
-  startMutedLoopVideo(video);
-}
-
-function initOkadyGallery() {
-  const mainImage = document.getElementById('okadyMainImage');
-  const mainTrigger = document.getElementById('okadyMainTrigger');
-  const mainCaption = document.getElementById('okadyMainCaption');
-  const productTriggers = Array.from(document.querySelectorAll('[data-okady-product]'));
-  if (!mainImage || !mainTrigger || !mainCaption || productTriggers.length === 0) return;
-
-  const showProduct = (trigger) => {
-    const sourceImage = trigger.querySelector('img');
-    if (!sourceImage) return;
-
-    const card = trigger.closest('.cosmetique-card');
-    const productName = card?.querySelector('.cosmetique-name')?.textContent?.trim()
-      || trigger.dataset.caption;
-    const selectedIndex = trigger.dataset.galleryStartIndex
-      ?? trigger.dataset.galleryIndex
-      ?? '0';
-
-    mainImage.src = sourceImage.currentSrc || sourceImage.src;
-    mainImage.alt = sourceImage.alt;
-    mainCaption.textContent = productName;
-    mainTrigger.dataset.caption = trigger.dataset.caption || productName;
-    mainTrigger.dataset.galleryStartIndex = selectedIndex;
-
-    productTriggers.forEach((item) => {
-      item.closest('.cosmetique-card')?.classList.toggle('okady-selected', item === trigger);
-    });
-  };
-
-  productTriggers.forEach((trigger) => {
-    trigger.addEventListener('click', () => showProduct(trigger));
   });
-
-  showProduct(productTriggers[0]);
 }
 
 function initProductLightbox() {
@@ -3030,9 +2988,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initMartederGallery();
   initPhotoGalleries();
   initGetznerWifiGallery();
-  initDNutrimecGallery();
-  initOkadyCoffretMedia();
-  initOkadyGallery();
+  initSoinsProductGalleries();
   initProductLightbox();
   initFilters();
   initHeroCarousel();

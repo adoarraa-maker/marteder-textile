@@ -3658,6 +3658,33 @@ a.wifi-pay-now {
   gap: 1rem;
 }
 
+.cosmetiques-grid--duo {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  max-width: 920px;
+  margin-inline: auto;
+}
+
+.cosmetiques-header-simple {
+  display: block !important;
+  text-align: center !important;
+  max-width: 40rem;
+  margin-inline: auto;
+  margin-bottom: 1.75rem;
+}
+
+.espace-cosmetiques .section-header.cosmetiques-header-simple .section-label,
+.espace-cosmetiques .section-header.cosmetiques-header-simple .section-title,
+.espace-cosmetiques .section-header.cosmetiques-header-simple .espace-cosmetiques-lead {
+  grid-column: auto;
+  text-align: center;
+  margin-inline: auto;
+}
+
+.espace-cosmetiques .section-header.cosmetiques-header-simple .espace-cosmetiques-lead {
+  margin-top: 0.75rem;
+}
+
 .cosmetique-card {
   text-align: center;
   padding: 1rem;
@@ -3775,32 +3802,14 @@ a.wifi-pay-now {
   outline: none;
 }
 
+.soins-main-image,
 .dnutrimec-main-image {
   object-fit: contain !important;
   background: #fff;
 }
 
-.dnutrimec-gallery {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.5rem;
-  margin: -0.25rem 0 0.85rem;
-}
-
-.dnutrimec-gallery .dnutrimec-thumb {
-  flex: 0 1 68px;
-  max-width: 68px;
-  cursor: pointer;
-}
-
-.dnutrimec-gallery .dnutrimec-thumb img {
-  aspect-ratio: 1;
-  object-fit: cover;
-  padding: 0;
-  pointer-events: none;
-}
-
+.soins-gallery,
+.dnutrimec-gallery,
 .okady-coffret-gallery {
   display: flex;
   flex-wrap: wrap;
@@ -3809,17 +3818,30 @@ a.wifi-pay-now {
   margin: -0.25rem 0 0.85rem;
 }
 
+.soins-gallery .soins-thumb,
+.dnutrimec-gallery .dnutrimec-thumb,
 .okady-coffret-gallery .okady-coffret-thumb {
   flex: 0 1 68px;
   max-width: 68px;
   cursor: pointer;
 }
 
+.soins-gallery .soins-thumb img,
+.dnutrimec-gallery .dnutrimec-thumb img,
 .okady-coffret-gallery .okady-coffret-thumb img {
   aspect-ratio: 1;
   object-fit: cover;
   padding: 0;
   pointer-events: none;
+}
+
+.cosmetique-more {
+  text-align: left;
+  margin: 0 0 0.85rem;
+}
+
+.cosmetique-more .product-more-toggle {
+  justify-content: center;
 }
 
 .okady-coffret-video-wrap {
@@ -3844,6 +3866,7 @@ a.wifi-pay-now {
     max-height: 220px;
   }
 
+  .soins-gallery .soins-thumb,
   .dnutrimec-gallery .dnutrimec-thumb,
   .okady-coffret-gallery .okady-coffret-thumb {
     flex-basis: 56px;
@@ -5030,15 +5053,28 @@ a.wifi-pay-now {
 .espace-cosmetiques .cosmetique-card {
   display: flex;
   flex-direction: column;
+  height: 100%;
+  min-height: 100%;
 }
 
 .espace-cosmetiques .cosmetique-name {
-  min-height: 3.1rem;
+  min-height: 4.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.espace-cosmetiques .cosmetique-desc {
+  min-height: 2.8rem;
+}
+
+.espace-cosmetiques .cosmetique-price {
+  margin-top: auto;
 }
 
 .espace-cosmetiques .cosmetique-action {
   width: 100%;
-  margin-top: auto;
+  margin-top: 0;
 }
 
 .okady-hero {
@@ -5317,6 +5353,11 @@ a.wifi-pay-now {
     grid-template-columns: repeat(2, 1fr);
   }
 
+  .cosmetiques-grid--duo {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: none;
+  }
+
   .espace-cosmetiques .section-header.centered {
     grid-template-columns: 1fr;
     text-align: center;
@@ -5407,9 +5448,16 @@ a.wifi-pay-now {
     padding: 1.5rem 1.15rem;
   }
 
-  .cosmetiques-grid {
+  .cosmetiques-grid,
+  .cosmetiques-grid--duo {
     grid-template-columns: 1fr;
     gap: 1rem;
+    max-width: none;
+  }
+
+  .espace-cosmetiques .cosmetique-name,
+  .espace-cosmetiques .cosmetique-desc {
+    min-height: 0;
   }
 
   .espace-coiffure {

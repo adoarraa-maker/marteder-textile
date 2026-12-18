@@ -29,12 +29,12 @@ const CATALOG = {
       'Box Spiral French Curl Braiding Hair Extensions 12 Inch 24 Inch 150g/Pack',
     alibabaSampleOrder: '29605148501040027',
   },
-  okady: {
-    name: 'Coffret Soin Visage OKADY Pearl (7 pièces)',
-    unitAmountCents: 6900,
+  gelReparateur: {
+    name: 'Gel Réparateur au Collagène Recombinant (30 g)',
+    unitAmountCents: 3000,
   },
-  dnutrimec: {
-    name: 'Gel Essence Réparateur au Collagène (D-nutrimec · 30 g)',
+  cremeBandage: {
+    name: 'Crème Réparatrice « Bandage Transparent » au Collagène Recombinant (50 g)',
     unitAmountCents: 3000,
   },
   bazinBrode: {
